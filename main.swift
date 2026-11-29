@@ -51,9 +51,12 @@ final class App: NSObject, NSApplicationDelegate {
             }
         }
         // Resting the pointer on the top edge, right of the app menus, for half a second also
-        // shows them: no scroll wheel or trackpad needed.
-        NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.hoverCheck() }
+        // shows them: no scroll wheel or trackpad needed. Only while access is missing (the dot
+        // is hidden then); otherwise MenuDot would wake on every pointer move.
+        if model.needsAccess {
+            hoverMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
+                MainActor.assumeIsolated { self?.hoverCheck() }
+            }
         }
         // New apps: shelve them (Shown) right away so a hidden-icons assertion does not swallow
         // their icon, and again once they have had a moment to create it.
@@ -65,6 +68,7 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     private var accessPanel: NSOpenPanel?
+    private var hoverMonitor: Any?
 
     private func requestPreferencesAccess() {
         if let accessPanel { accessPanel.makeKeyAndOrderFront(nil); return }
@@ -81,7 +85,9 @@ final class App: NSObject, NSApplicationDelegate {
         picker.begin { response in
             self.accessPanel = nil
             guard response == .OK, let url = picker.url else { return }
-            if !self.model.usePreferencesDirectory(url) {
+            if self.model.usePreferencesDirectory(url) {
+                if let m = self.hoverMonitor { NSEvent.removeMonitor(m); self.hoverMonitor = nil }
+            } else {
                 let alert = NSAlert()
                 alert.messageText = "MenuDot couldn’t read the menu bar preferences."
                 alert.informativeText = "Reopen MenuDot to choose the Control Center Preferences folder again."
