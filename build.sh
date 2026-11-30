@@ -2,12 +2,12 @@
 # Build MenuDot.app, run tests, install to ~/Applications.
 set -e
 cd "${0:A:h}"
-swiftc -O Tiers.swift Tracked.swift tests/main.swift -o .test
+swiftc -O DotPlacement.swift Tiers.swift Tracked.swift tests/main.swift -o .test
 ./.test
 rm .test
 APP=build/MenuDot.app
 rm -rf build && mkdir -p $APP/Contents/MacOS
-swiftc -Osize -Xlinker -dead_strip Tiers.swift Tracked.swift Assertion.swift Model.swift Views.swift main.swift -o $APP/Contents/MacOS/MenuDot
+swiftc -Osize -Xlinker -dead_strip DotPlacement.swift Tiers.swift Tracked.swift Assertion.swift Model.swift Views.swift main.swift -o $APP/Contents/MacOS/MenuDot
 strip -x $APP/Contents/MacOS/MenuDot
 cat > $APP/Contents/Info.plist <<PL
 <?xml version="1.0" encoding="UTF-8"?>

@@ -1,3 +1,5 @@
+import Foundation
+
 func check(_ c: Bool, _ msg: String) { if !c { print("FAIL:", msg); fatalError() } }
 
 // shelves
@@ -29,4 +31,24 @@ check(r.changed == ["a"], "only a changes")
 check(Tracked.states(in: r.array).map(\.allowed) == [false, false], "states after write")
 check((r.array[1] as! [String: Any])["location"] != nil, "other fields kept")
 check((r.array[3] as! [String: Any])["isAllowed"] as? Bool == true, "non-bundle key untouched")
+// Migrate the forced right-edge slot once, leaving later Command-drags alone.
+let suite = "MenuDot.tests." + UUID().uuidString
+let defaults = UserDefaults(suiteName: suite)!
+defer { defaults.removePersistentDomain(forName: suite) }
+let position = "NSStatusItem Preferred Position dot"
+DotPlacement.prepare(defaults)
+check(defaults.object(forKey: position) == nil, "new installations let AppKit place the dot")
+defaults.removePersistentDomain(forName: suite)
+defaults.set(true, forKey: "dotPlaced")
+defaults.set(0, forKey: position)
+DotPlacement.prepare(defaults)
+check(defaults.object(forKey: position) == nil, "discard the old forced position")
+defaults.set(0, forKey: position)
+DotPlacement.prepare(defaults)
+check(defaults.object(forKey: position) != nil, "keep subsequent user placement")
+defaults.removePersistentDomain(forName: suite)
+defaults.set(true, forKey: "dotPlaced")
+defaults.set(175, forKey: position)
+DotPlacement.prepare(defaults)
+check(defaults.integer(forKey: position) == 175, "preserve existing custom placement")
 print("all tests passed")

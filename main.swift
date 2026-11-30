@@ -21,15 +21,9 @@ final class App: NSObject, NSApplicationDelegate {
         // The old divider no longer exists; forget its saved slot.
         d.removeObject(forKey: "NSStatusItem Preferred Position divider")
         d.removeObject(forKey: "NSStatusItem Visible divider")
-        // A slot saved on another Mac can put the dot behind the notch. Once, start it at the
-        // right end of the app icons; after that macOS keeps wherever it is Cmd-dragged to.
-        if !d.bool(forKey: "dotPlaced") {
-            d.set(0, forKey: "NSStatusItem Preferred Position dot")
-            d.removeObject(forKey: "NSStatusItem Visible dot")
-            d.set(true, forKey: "dotPlaced")
-        }
+        DotPlacement.prepare(d)
         model = Model()
-        dot = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        dot = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         dot.autosaveName = "dot"
         dot.behavior = []
         dot.button?.target = self
