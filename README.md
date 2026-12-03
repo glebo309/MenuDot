@@ -12,6 +12,19 @@ On a new Mac, MenuDot may ask for access to the Control Center Preferences folde
 
 Right-click (or Option-click) the dot to open the shelves. No apps are built in: MenuDot lists whatever is actually in your menu bar. Drag an app icon from one shelf to another, or right-click it and pick a shelf. The change takes effect in the menu bar within a quarter of a second.
 
+## Install
+
+Prebuilt app for macOS 27 on Apple silicon:
+
+```sh
+curl -L -o /tmp/MenuDot.zip https://github.com/glebo309/MenuDot/releases/latest/download/MenuDot.zip
+ditto -x -k /tmp/MenuDot.zip ~/Applications && open ~/Applications/MenuDot.app
+```
+
+The app is signed ad hoc, not notarised. Installed with the commands above it opens directly. If you download the zip in a browser instead, macOS blocks the first launch: open System Settings → Privacy & Security and click **Open Anyway**.
+
+To build it yourself, see Build below.
+
 ## How it works
 
 macOS 27 no longer lets an app push other status items off screen with a wide spacer item, and it draws status items without per-item windows. What it does have is a per-app "Allow in the Menu Bar" switch, which MenuBarAgent keeps in the `trackedApplications` preference of the `group.com.apple.controlcenter` container. MenuDot flips that switch for each app according to its shelf, through CoreFoundation's container-aware preference calls (a plain file write is ignored until MenuBarAgent restarts).
